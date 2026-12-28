@@ -9,9 +9,9 @@ public class IncidentTools(IncidentStore incidentStore)
 {
     [McpServerTool(ReadOnly = true)]
     [Description("Lists all incidents")]
-    public IEnumerable<Incident> ListIncidents(string severity = "")
+    public IEnumerable<Incident> ListIncidents(Severity? severity = null)
     {
-        return string.IsNullOrEmpty(severity) 
+        return severity == null
             ? incidentStore.Incidents 
             : incidentStore.Incidents.Where(i => i.Severity == severity);
     }
