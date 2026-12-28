@@ -1,14 +1,20 @@
 ﻿using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 
-// Create the MCP client.
-var transport = new StdioClientTransport(new()
+// Determine which transport to use based on command-line arguments.
+IClientTransport transport = args.Contains("--stdio")
+    ? new StdioClientTransport(new()
     {
-        Command = "dotnet run",
-        Arguments = ["--project", "src/McpLab.Stdio", "--no-build"],
-        Name = "Minimal MCP Server",
+        Name = "McpLab",
+        Command = "dotnet",
+        Arguments = ["run", "--project", "src/McpLab.Stdio", "--no-build"],
+    })
+    : new HttpClientTransport(new()
+    {
+        Endpoint = new Uri("http://localhost:3001/mcp"),
     });
 
+// Create the MCP client using the selected transport.
 await using McpClient client = await McpClient.CreateAsync(transport);
 
 // Print the server name and negotiated protocol version
@@ -25,6 +31,23 @@ foreach (var tool in tools)
 await CallAsync("list_incidents", new() { ["severity"] = "high" });
 await CallAsync("get_incident", new() { ["id"] = "INC-001" });
 await CallAsync("get_incident", new() { ["id"] = "nope" });
+
+if (!args.Contains("--stdio"))
+{
+    foreach (var template in await client.ListResourceTemplatesAsync())
+        Console.WriteLine($"\nTemplate: {template.UriTemplate}");
+
+    var resource = await client.ReadResourceAsync("incident://INC-001");
+    foreach (var content in resource.Contents.OfType<TextResourceContents>())
+        Console.WriteLine(content.Text);
+
+    var prompt = await client.GetPromptAsync("triage_incident",
+        new Dictionary<string, object?> { ["id"] = "INC-001" });
+
+    foreach (var message in prompt.Messages)
+        if (message.Content is TextContentBlock text)
+            Console.WriteLine($"{message.Role}: {text.Text}");
+}
 
 // Helper method to call a tool and print its result.
 async Task CallAsync(string name, Dictionary<string, object?> arguments)
