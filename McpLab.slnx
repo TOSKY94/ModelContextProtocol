@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/McpLab.Stdio/McpLab.Stdio.csproj" />
+    <Project Path="src/McpLab.Tools/McpLab.Tools.csproj" />
+  </Folder>
+</Solution>
