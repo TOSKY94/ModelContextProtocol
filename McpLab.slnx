@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/McpLab.Client/McpLab.Client.csproj" />
+    <Project Path="src/McpLab.Http/McpLab.Http.csproj" />
+    <Project Path="src/McpLab.Stdio/McpLab.Stdio.csproj" />
+    <Project Path="src/McpLab.Tools/McpLab.Tools.csproj" />
+  </Folder>
+</Solution>
