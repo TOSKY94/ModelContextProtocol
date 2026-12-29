@@ -15,6 +15,8 @@ builder.Services
 builder.Services
     .AddMcpServer()
     .WithStdioServerTransport()
-    .WithTools<IncidentTools>();
+    .WithTools<IncidentTools>()
+    .WithResources<IncidentResources>()
+    .WithPrompts<IncidentPrompts>();
 
 await builder.Build().RunAsync();
