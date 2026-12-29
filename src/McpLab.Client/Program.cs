@@ -32,22 +32,23 @@ await CallAsync("list_incidents", new() { ["severity"] = "high" });
 await CallAsync("get_incident", new() { ["id"] = "INC-001" });
 await CallAsync("get_incident", new() { ["id"] = "nope" });
 
-if (!args.Contains("--stdio"))
-{
-    foreach (var template in await client.ListResourceTemplatesAsync())
-        Console.WriteLine($"\nTemplate: {template.UriTemplate}");
+// List available resource templates and read a specific resource.
+foreach (var template in await client.ListResourceTemplatesAsync())
+    Console.WriteLine($"\nTemplate: {template.UriTemplate}");
 
-    var resource = await client.ReadResourceAsync("incident://INC-001");
-    foreach (var content in resource.Contents.OfType<TextResourceContents>())
-        Console.WriteLine(content.Text);
+// Read a specific resource and display its contents.
+var resource = await client.ReadResourceAsync("incident://INC-001");
+foreach (var content in resource.Contents.OfType<TextResourceContents>())
+    Console.WriteLine(content.Text);
 
-    var prompt = await client.GetPromptAsync("triage_incident",
-        new Dictionary<string, object?> { ["id"] = "INC-001" });
+// Get a prompt for triaging an incident and display the messages.
+var prompt = await client.GetPromptAsync("triage_incident",
+    new Dictionary<string, object?> { ["id"] = "INC-001" });
 
-    foreach (var message in prompt.Messages)
-        if (message.Content is TextContentBlock text)
-            Console.WriteLine($"{message.Role}: {text.Text}");
-}
+// Display the messages from the prompt.
+foreach (var message in prompt.Messages)
+    if (message.Content is TextContentBlock text)
+        Console.WriteLine($"{message.Role}: {text.Text}");
 
 // Helper method to call a tool and print its result.
 async Task CallAsync(string name, Dictionary<string, object?> arguments)
